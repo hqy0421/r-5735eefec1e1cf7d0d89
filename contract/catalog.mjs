@@ -4,6 +4,7 @@ import {
   array, ContractError, filename, hash, indexBy, key, keys, label, localFile,
   member, object, readDocument, reference, sorted, unique
 } from './values.mjs';
+import { FRAGMENT_NAME } from './fragment.mjs';
 
 function teamRecord(raw) {
   object(raw, 'team');
@@ -39,10 +40,18 @@ function moduleRecord(raw, features, teams) {
   } else if (raw.feature != null) {
     throw new ContractError(raw.id, 'shared module cannot have a feature owner');
   }
+  let fragment = null;
+  if (raw.fragment != null) {
+    fragment = key(raw.fragment, 'module.fragment');
+    if (!FRAGMENT_NAME.test(fragment)) {
+      throw new ContractError(raw.id, 'module.fragment is not a registered fragment name');
+    }
+  }
   return {
     id: key(raw.id, 'module.id'),
     name: label(raw.name, 'module.name'),
     source: filename(raw.source, 'module.source', '.js'),
+    fragment,
     chunk: key(raw.chunk, 'module.chunk'),
     dependencies: keys(raw.dependencies, 'module.dependencies'),
     kind,
@@ -62,6 +71,28 @@ function entryRecord(raw, modules) {
   };
 }
 
+// 同一份源码要么整体登记为一个无片段模块，要么登记为多个具名片段，二者不可混用。
+function validateSourceGroups(modules) {
+  const groups = new Map();
+  for (const row of modules.values()) {
+    if (!groups.has(row.source)) {
+      groups.set(row.source, []);
+    }
+    groups.get(row.source).push(row);
+  }
+  for (const [source, rows] of groups) {
+    const fragmented = rows.filter(row => row.fragment);
+    if (fragmented.length) {
+      if (fragmented.length !== rows.length) {
+        throw new ContractError(source, 'source mixes fragment modules with whole-file modules');
+      }
+      unique(fragmented.map(row => row.fragment), source + ' fragments');
+    } else if (rows.length > 1) {
+      throw new ContractError(source, 'source is registered by more than one module without named fragments');
+    }
+  }
+}
+
 export function parseCatalog(raw) {
   if (raw.version !== 1) {
     throw new ContractError('catalog.version', 'expected 1');
@@ -76,7 +107,7 @@ export function parseCatalog(raw) {
     array(raw.modules, 'modules').map(row => moduleRecord(row, features, teams)),
     'modules'
   );
-  unique([...modules.values()].map(row => row.source), 'module.source');
+  validateSourceGroups(modules);
   for (const row of modules.values()) {
     for (const dependency of row.dependencies) {
       reference(modules, dependency, row.id + '.dependencies');

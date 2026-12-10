@@ -18,13 +18,36 @@ function parseSpan(raw, at) {
   if (end <= start) {
     throw new ContractError(at, 'end must be after start');
   }
-  return {
+  const fragment = raw.fragment == null ? null : key(raw.fragment, at + '.fragment');
+  const hasSourceRange = raw.sourceStart != null || raw.sourceEnd != null;
+  if (hasSourceRange !== (fragment != null)) {
+    throw new ContractError(at, 'source ranges accompany named fragments only');
+  }
+  let sourceStart = 0;
+  let sourceEnd = null;
+  if (fragment) {
+    sourceStart = positive(raw.sourceStart, at + '.sourceStart', 0);
+    sourceEnd = positive(raw.sourceEnd, at + '.sourceEnd');
+    if (sourceEnd <= sourceStart) {
+      throw new ContractError(at, 'source end must be after source start');
+    }
+    if (sourceEnd - sourceStart !== end - start) {
+      throw new ContractError(at, 'delivered span length differs from its source interval');
+    }
+  }
+  const span = {
     module: key(raw.module, at + '.module'),
     source: filename(raw.source, at + '.source', '.js'),
+    fragment,
     start,
-    end,
-    sha256: digest(raw.sha256, at + '.sha256')
+    end
   };
+  if (fragment) {
+    span.sourceStart = sourceStart;
+    span.sourceEnd = sourceEnd;
+  }
+  span.sha256 = digest(raw.sha256, at + '.sha256');
+  return span;
 }
 
 function parseChunk(raw, i) {

@@ -42,6 +42,11 @@
       "id": "specimens",
       "name": "样品注记",
       "team": "studio"
+    },
+    {
+      "id": "insert",
+      "name": "内部附页",
+      "team": "studio"
     }
   ],
   "modules": [
@@ -129,6 +134,32 @@
       "kind": "feature",
       "feature": "specimens",
       "team": "studio"
+    },
+    {
+      "id": "paper-standard",
+      "name": "标准排版片段",
+      "source": "paper-sections.js",
+      "fragment": "paper-standard",
+      "chunk": "sections",
+      "dependencies": [
+        "normalize"
+      ],
+      "kind": "feature",
+      "feature": "print",
+      "team": "paper"
+    },
+    {
+      "id": "paper-insert",
+      "name": "内部附页片段",
+      "source": "paper-sections.js",
+      "fragment": "paper-insert",
+      "chunk": "sections",
+      "dependencies": [
+        "normalize"
+      ],
+      "kind": "feature",
+      "feature": "insert",
+      "team": "studio"
     }
   ],
   "entries": [
@@ -151,6 +182,11 @@
       "id": "palette",
       "name": "预览色板",
       "root": "color-label"
+    },
+    {
+      "id": "sections",
+      "name": "标准排版单片段",
+      "root": "paper-standard"
     }
   ]
 }

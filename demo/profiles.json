@@ -16,7 +16,8 @@
         "print",
         "browse",
         "swatches",
-        "specimens"
+        "specimens",
+        "insert"
       ]
     }
   ],
@@ -94,6 +95,32 @@
         "browse"
       ],
       "bundled": []
+    },
+    {
+      "id": "sections-standard",
+      "name": "公开标准排版片段",
+      "channel": "public",
+      "entries": [
+        "sections"
+      ],
+      "switches": [
+        "print"
+      ],
+      "bundled": []
+    },
+    {
+      "id": "sections-mixed",
+      "name": "公开排版附内部附页片段",
+      "channel": "public",
+      "entries": [
+        "sections"
+      ],
+      "switches": [
+        "print"
+      ],
+      "bundled": [
+        "paper-insert"
+      ]
     }
   ]
 }

@@ -71,6 +71,7 @@ export function explainFile(audit, name, catalog) {
     return {
       id: row.module,
       source: source.source,
+      fragment: row.fragment || null,
       kind: row.disposition,
       owner: row.team,
       range: [row.start, row.end],

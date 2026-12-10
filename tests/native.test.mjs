@@ -257,3 +257,87 @@ test('HTTP serves reviewed assets, and held or unknown build material stays offl
   assert.equal((await get(held, 'palette.mjs')).status, 404);
   assert.equal((await get(passed, 'spare.mjs')).status, 404);
 });
+
+test('a named factory fragment is delivered and verified independently of its unused source sibling', async t => {
+  const desk = await fixture(t);
+  const artifact = await desk.build('sections-standard');
+  const report = await reportFor(artifact);
+  const span = report.chunks.find(item => item.id === 'sections').spans[0];
+  assert.equal(span.fragment, 'paper-standard');
+  assert.ok(span.sourceStart > 0 && span.sourceEnd > span.sourceStart);
+  // 成品字节严格等于源码中标记界定的片段区间，而不是整份源码文件。
+  const sourceBytes = await readFile(path.join(source, 'modules', span.source));
+  const built = await readFile(path.join(artifact.directory, 'chunks', 'sections.mjs'));
+  assert.deepEqual(built.subarray(span.start, span.end),
+    sourceBytes.subarray(span.sourceStart, span.sourceEnd));
+  assert.ok(!built.includes(Buffer.from('内部附页', 'utf8')));
+  const verdict = await desk.review(artifact.plan, artifact.build);
+  assert.equal(verdict.gate.decision, 'ready');
+  const row = verdict.audit.rows.find(item => item.module === 'paper-standard');
+  assert.equal(row.fragment, 'paper-standard');
+  assert.equal(row.disposition, 'approved');
+  // 未交付的内部片段既不出现在成品，也不产生受限事项。
+  assert.ok(!verdict.audit.rows.some(item => item.module === 'paper-insert'));
+  assert.ok(!verdict.audit.issues.some(item => item.feature === 'insert'));
+  assert.equal(verdict.features.find(item => item.feature === 'insert').condition, 'absent');
+});
+
+test('an internal fragment physically present in a shared-source delivery routes to its owning team', async t => {
+  const desk = await fixture(t);
+  const artifact = await desk.build('sections-mixed');
+  const built = await readFile(path.join(artifact.directory, 'chunks', 'sections.mjs'));
+  assert.ok(built.includes(Buffer.from('内部附页', 'utf8')));
+  const verdict = await desk.review(artifact.plan, artifact.build);
+  assert.equal(verdict.gate.decision, 'blocked');
+  const restricted = verdict.audit.issues.filter(item => item.kind === 'restricted');
+  assert.deepEqual(restricted.map(item => [item.feature, item.team, item.module]),
+    [['insert', 'studio', 'paper-insert']]);
+  // 同源的标准片段仍然获准；只有实际出现的内部片段被开单。
+  assert.ok(verdict.audit.rows.some(item => item.module === 'paper-standard'
+    && item.disposition === 'approved'));
+  const ticket = verdict.tickets.find(item => item.subject === 'insert');
+  assert.equal(ticket.team, 'studio');
+  assert.deepEqual(ticket.modules, ['paper-insert']);
+  await assert.rejects(desk.issue(artifact.plan, artifact.build, verdict.gate.stamp), { code: 'DENIED' });
+});
+
+test('a fragment boundary that can no longer be checked holds the build without blaming unused bytes', async t => {
+  const desk = await fixture(t, true);
+  const artifact = await desk.build('sections-standard');
+  const sourceFile = path.join(desk.source, 'modules', 'paper-sections.js');
+  await writeFile(sourceFile,
+    (await readFile(sourceFile, 'utf8')).replace('// @fragment-start paper-standard\n', ''));
+  const verdict = await desk.review(artifact.plan, artifact.build);
+  assert.equal(verdict.gate.decision, 'hold');
+  // 无法核对的是证据缺口，指向构建取证团队，而不是受限功能。
+  assert.ok(verdict.audit.issues.some(item => item.code === 'fragment-end-unmatched'));
+  assert.ok(verdict.audit.issues.some(item => item.code === 'fragment-unverified'
+    && item.module === 'paper-standard'));
+  assert.ok(!verdict.audit.issues.some(item => item.kind === 'restricted'));
+  assert.equal(verdict.features.find(item => item.feature === 'insert').condition, 'unproved');
+  assert.equal(verdict.next.team, 'build');
+});
+
+test('a catalog cannot mix named fragment modules with whole-file modules in one source', async t => {
+  const desk = await fixture(t, true);
+  const catalogPath = path.join(desk.source, 'catalog.json');
+  const catalog = JSON.parse(await readFile(catalogPath, 'utf8'));
+  catalog.modules.find(item => item.id === 'paper-insert').fragment = null;
+  await writeFile(catalogPath, JSON.stringify(catalog, null, 2));
+  await assert.rejects(Workspace.open(desk.source, desk.output), /fragment modules with whole-file/);
+});
+
+test('a fragment source interval that disagrees with the delivered span becomes an evidence hold', async t => {
+  const desk = await fixture(t, true);
+  const artifact = await desk.build('sections-standard');
+  const reportPath = path.join(artifact.directory, 'report.json');
+  const report = JSON.parse(await readFile(reportPath, 'utf8'));
+  const span = report.chunks.find(item => item.id === 'sections').spans[0];
+  span.sourceEnd += 1;
+  await writeFile(reportPath, JSON.stringify(report, null, 2));
+  const verdict = await desk.review(artifact.plan, artifact.build);
+  assert.equal(verdict.gate.decision, 'hold');
+  assert.ok(verdict.audit.issues.some(item => item.code === 'report-unavailable'
+    && /source interval/.test(item.message)));
+  assert.ok(!verdict.audit.issues.some(item => item.kind === 'restricted'));
+});

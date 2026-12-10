@@ -93,9 +93,9 @@ export function showFile(details) {
     children.push(witnesses(details.witnesses));
   }
   if (details.modules.length) {
-    children.push(grid('已核验模块', ['源码', '归属', '字节区间', '依赖'],
+    children.push(grid('已核验模块', ['源码', '具名片段', '归属', '字节区间', '依赖'],
       details.modules.map(row => [
-        row.source, badge(row.kind), row.range.join('–'), list(row.dependencies)
+        row.source, row.fragment || '整文件', badge(row.kind), row.range.join('–'), list(row.dependencies)
       ])));
   }
   if (details.issues.length) {

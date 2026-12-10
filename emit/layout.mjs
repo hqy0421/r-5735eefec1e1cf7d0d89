@@ -1,5 +1,6 @@
 import { hash } from '../contract/values.mjs';
 import { sourceMaterial } from '../contract/catalog.mjs';
+import { fragmentMaterial } from '../contract/fragment.mjs';
 import { validateFactory } from './linker.mjs';
 
 export function importHeader(files) {
@@ -25,18 +26,25 @@ export async function renderChunk(group, sourceDirectory) {
   }
   append(importHeader(group.imports));
   for (const record of group.modules) {
-    const material = await sourceMaterial(sourceDirectory, record);
+    const whole = await sourceMaterial(sourceDirectory, record);
+    const material = record.fragment ? fragmentMaterial(whole, record.fragment) : whole;
     validateFactory(material.bytes, record);
     append(modulePrefix(record.id));
     const start = offset;
     append(material.bytes);
-    spans.push({
+    const row = {
       module: record.id,
       source: record.source,
+      fragment: record.fragment || null,
       start,
-      end: offset,
-      sha256: material.digest
-    });
+      end: offset
+    };
+    if (record.fragment) {
+      row.sourceStart = material.sourceStart;
+      row.sourceEnd = material.sourceEnd;
+    }
+    row.sha256 = material.digest;
+    spans.push(row);
     append(moduleSuffix);
   }
   append(chunkFooter);
