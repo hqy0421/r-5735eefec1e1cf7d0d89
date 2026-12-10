@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "teams": [
+    {
+      "id": "build",
+      "name": "构建取证"
+    },
+    {
+      "id": "paper",
+      "name": "纸样排版"
+    },
+    {
+      "id": "shelf",
+      "name": "货架索引"
+    },
+    {
+      "id": "color",
+      "name": "内部色样"
+    },
+    {
+      "id": "studio",
+      "name": "样品资料"
+    }
+  ],
+  "features": [
+    {
+      "id": "print",
+      "name": "纸样展册",
+      "team": "paper"
+    },
+    {
+      "id": "browse",
+      "name": "展品索引",
+      "team": "shelf"
+    },
+    {
+      "id": "swatches",
+      "name": "预览色板",
+      "team": "color"
+    },
+    {
+      "id": "specimens",
+      "name": "样品注记",
+      "team": "studio"
+    }
+  ],
+  "modules": [
+    {
+      "id": "normalize",
+      "name": "展册文字整理",
+      "source": "normalize.js",
+      "chunk": "foundation",
+      "dependencies": [],
+      "kind": "shared",
+      "feature": null,
+      "team": "build"
+    },
+    {
+      "id": "bullet",
+      "name": "列表标记",
+      "source": "bullet.js",
+      "chunk": "foundation",
+      "dependencies": [
+        "normalize"
+      ],
+      "kind": "shared",
+      "feature": null,
+      "team": "build"
+    },
+    {
+      "id": "paper-layout",
+      "name": "纸样排版",
+      "source": "paper-layout.js",
+      "chunk": "paper",
+      "dependencies": [
+        "normalize",
+        "bullet"
+      ],
+      "kind": "feature",
+      "feature": "print",
+      "team": "paper"
+    },
+    {
+      "id": "shelf-index",
+      "name": "货架索引",
+      "source": "shelf-index.js",
+      "chunk": "shelf",
+      "dependencies": [
+        "normalize"
+      ],
+      "kind": "feature",
+      "feature": "browse",
+      "team": "shelf"
+    },
+    {
+      "id": "curated-index",
+      "name": "精选货架",
+      "source": "curated-index.js",
+      "chunk": "curated",
+      "dependencies": [
+        "shelf-index",
+        "color-label",
+        "sample-note"
+      ],
+      "kind": "feature",
+      "feature": "browse",
+      "team": "shelf"
+    },
+    {
+      "id": "color-label",
+      "name": "颜色标签",
+      "source": "color-label.js",
+      "chunk": "palette",
+      "dependencies": [
+        "normalize"
+      ],
+      "kind": "feature",
+      "feature": "swatches",
+      "team": "color"
+    },
+    {
+      "id": "sample-note",
+      "name": "样品说明",
+      "source": "sample-note.js",
+      "chunk": "notes",
+      "dependencies": [
+        "normalize"
+      ],
+      "kind": "feature",
+      "feature": "specimens",
+      "team": "studio"
+    }
+  ],
+  "entries": [
+    {
+      "id": "book",
+      "name": "纸样展册",
+      "root": "paper-layout"
+    },
+    {
+      "id": "shelf",
+      "name": "标准货架",
+      "root": "shelf-index"
+    },
+    {
+      "id": "curated",
+      "name": "精选货架",
+      "root": "curated-index"
+    },
+    {
+      "id": "palette",
+      "name": "预览色板",
+      "root": "color-label"
+    }
+  ]
+}

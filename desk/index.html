@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FeatureClosure 构建审计台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header class="shell">
+    <div class="identity">
+      <p>FeatureClosure</p>
+      <h1>构建交付审计</h1>
+    </div>
+    <nav aria-label="工作区">
+      <a href="#review">批次审计</a>
+      <a href="#followup">整改交接</a>
+      <a href="#history">签发历史</a>
+    </nav>
+  </header>
+  <main class="shell">
+    <section id="review" class="panel">
+      <div class="section-title">
+        <h2>批次审计</h2>
+        <span id="status" role="status" aria-live="polite">正在读取工作区…</span>
+      </div>
+      <form id="batch-form" class="controls">
+        <label>构建计划<select id="plan" name="plan"></select></label>
+        <label>已产出批次<select id="build" name="build"></select></label>
+        <button id="compile" type="submit">构建并审计</button>
+      </form>
+      <div id="profile"></div>
+      <div id="summary" class="review-summary"></div>
+      <div id="release-actions" class="controls actions" hidden>
+        <button id="issue">签发交付</button>
+        <label>团队<select id="team"></select></label>
+        <button id="assign" class="secondary">生成首办单</button>
+      </div>
+      <div id="order" class="operation-result" role="status"></div>
+    </section>
+    <section id="scope" class="panel" hidden>
+      <div class="section-title"><h2>交付边界</h2></div>
+      <div id="entries"></div>
+      <div id="features"></div>
+      <div id="files"></div>
+      <div id="file-detail" class="detail" tabindex="-1"></div>
+    </section>
+    <section id="routing" class="panel" hidden>
+      <div class="section-title"><h2>整改责任</h2></div>
+      <div id="tickets"></div>
+    </section>
+    <section id="followup" class="panel">
+      <div class="section-title"><h2>整改交接</h2></div>
+      <form id="compare-form" class="controls">
+        <label>前一计划<select id="older-plan" required></select></label>
+        <label>前一批次<select id="older-build" required></select></label>
+        <button type="submit" class="secondary">与当前审计比较</button>
+      </form>
+      <div id="comparison" aria-live="polite"></div>
+      <button id="record-handoff" type="button" hidden>登记整改交接</button>
+      <div id="handoff-board" aria-live="polite"></div>
+    </section>
+    <section id="runtime" class="panel" hidden>
+      <div class="section-title"><h2>成品预览</h2></div>
+      <form id="preview-form" class="controls">
+        <label>交付入口<select id="preview-entry" required></select></label>
+        <label>展册标题<input id="preview-input" value="纸样展册" maxlength="80" required></label>
+        <button id="preview" class="secondary">运行样例</button>
+      </form>
+      <div id="preview-output" class="detail" role="status"></div>
+    </section>
+    <section id="history" class="panel">
+      <div class="section-title"><h2>签发历史</h2></div>
+      <div class="controls">
+        <label>交付渠道<select id="channel"></select></label>
+        <button id="reload-history" class="secondary">复核收据</button>
+      </div>
+      <div id="history-result" aria-live="polite"></div>
+    </section>
+  </main>
+</body>
+</html>

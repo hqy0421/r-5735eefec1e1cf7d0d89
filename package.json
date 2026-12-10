@@ -1,0 +1,13 @@
+{
+  "name": "feature-closure",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node cli.mjs build",
+    "test": "node --test tests/native.test.mjs",
+    "browser": "node tests/browser.mjs",
+    "start": "node cli.mjs serve"
+  }
+}

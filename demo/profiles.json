@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "channels": [
+    {
+      "id": "public",
+      "name": "公开交付",
+      "approved": [
+        "print",
+        "browse"
+      ]
+    },
+    {
+      "id": "studio",
+      "name": "工作室预览",
+      "approved": [
+        "print",
+        "browse",
+        "swatches",
+        "specimens"
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "id": "catalog",
+      "name": "公开标准展册",
+      "channel": "public",
+      "entries": [
+        "book",
+        "shelf",
+        "palette"
+      ],
+      "switches": [
+        "print",
+        "browse"
+      ],
+      "bundled": []
+    },
+    {
+      "id": "curated",
+      "name": "公开精选货架",
+      "channel": "public",
+      "entries": [
+        "book",
+        "curated",
+        "palette"
+      ],
+      "switches": [
+        "print",
+        "browse"
+      ],
+      "bundled": []
+    },
+    {
+      "id": "leftover",
+      "name": "公开展册附库存包",
+      "channel": "public",
+      "entries": [
+        "book",
+        "shelf"
+      ],
+      "switches": [
+        "print",
+        "browse"
+      ],
+      "bundled": [
+        "color-label"
+      ]
+    },
+    {
+      "id": "studio-preview",
+      "name": "工作室精选货架",
+      "channel": "studio",
+      "entries": [
+        "book",
+        "curated",
+        "palette"
+      ],
+      "switches": [
+        "print",
+        "browse",
+        "swatches"
+      ],
+      "bundled": []
+    },
+    {
+      "id": "shelf-only",
+      "name": "公开货架单入口",
+      "channel": "public",
+      "entries": [
+        "shelf"
+      ],
+      "switches": [
+        "browse"
+      ],
+      "bundled": []
+    }
+  ]
+}
